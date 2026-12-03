@@ -298,5 +298,6 @@
     } else { running = true; draw(); }
     if (reduce) { for (var i = 0; i < 12; i++) spawn(); packets.forEach(function (k) { k.p = Math.random(); }); draw(); }
   }
+  window.SwapFlow = SwapFlow;
   document.querySelectorAll("canvas.swapflow").forEach(SwapFlow);
 })();

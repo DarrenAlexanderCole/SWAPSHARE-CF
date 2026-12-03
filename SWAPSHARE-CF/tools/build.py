@@ -6,6 +6,7 @@ Edit page text here (or data/*.json for people), rerun, commit.
 """
 import json
 import html
+import hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,6 +38,12 @@ def fix(url, w=None):
     return m(url.replace(WP_UPLOADS + "/", ""), w)
 
 
+def asset_v(name):
+    """Short content hash for cache-busting, e.g. /assets/site.css?v=1a2b3c4d."""
+    f = OUT / "assets" / name
+    return hashlib.md5(f.read_bytes()).hexdigest()[:8] if f.exists() else "1"
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -45,11 +52,14 @@ NAV = [("/", "Home"), ("/about/", "About"), ("/resources/", "Resources"),
        ("/team/", "Team"), ("/nonprofit-partners/", "Partners"), ("/media-center/", "Media"), ("/interactive/", "Interactive")]
 
 
-def page(path, title, desc, body, og_image=None):
+def page(path, title, desc, body, og_image=None, css=(), js=()):
+    current = ' aria-current="page"'
     links = "".join(
-        f'<a href="{href}"{" aria-current=\"page\"" if href == path else ""}>{label}</a>'
+        f'<a href="{href}"{current if href == path else ""}>{label}</a>'
         for href, label in NAV)
     og = og_image or m("2026/11/swap-roundtable.jpg", 1200)
+    extra_css = "".join(f'\n<link rel="stylesheet" href="/assets/{c}?v={asset_v(c)}">' for c in css)
+    extra_js = "".join(f'\n<script src="/assets/{j}?v={asset_v(j)}" defer></script>' for j in js)
     full_title = "SWAP — " + title if title != "Home" else "SWAP — Sharing staff and resources between nonprofits"
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -67,7 +77,7 @@ def page(path, title, desc, body, og_image=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={asset_v('site.css')}">{extra_css}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -99,7 +109,7 @@ def page(path, title, desc, body, og_image=None):
 </footer>
 <dialog class="modal" id="modal" aria-label="Details"><button class="close" aria-label="Close">×</button><div class="slot"></div></dialog>
 <dialog class="lightbox" id="lightbox"><img alt=""><p></p></dialog>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v={asset_v('site.js')}" defer></script>{extra_js}
 </body>
 </html>
 """
@@ -259,22 +269,22 @@ def build_home():
   <div class="wrap">
     <div class="reveal head-row"><div><p class="eyebrow">News</p><h2>In the news.</h2></div><a class="btn btn-outline" href="/media-center/">Visit the Media Center →</a></div>
     <div class="news">
-      <a class="card feature reveal" href="https://www.wpi.edu/news/nsf-awards-wpi-and-rpi-research-team-18m-create-platform-help-nonprofits-find-resources-and" target="_blank" rel="noopener" style="text-decoration:none">
+      <a class="card feature reveal" href="/media-center/#story-wpi-researchers-help-nonprofits" style="text-decoration:none">
         <img src="{m("2026/11/swap-roundtable.jpg", 1400)}" alt="" loading="lazy">
         <div class="body">
-          <p class="meta">WPI News · Featured story</p>
-          <h3>NSF awards WPI and RPI research team $1.8M to create a platform that helps nonprofits find resources and talent</h3>
-          <p>The National Science Foundation grant funds the team building SWAP, a shared platform where nonprofits trade staff time, space and expertise instead of competing for them.</p>
-          <span class="textlink">Read the story →</span>
+          <p class="meta">WPI News · New</p>
+          <h3>WPI researchers help nonprofits share resources, save money, and strengthen community ties</h3>
+          <p>WPI News reports on the SWAP research team and how nonprofits are using the platform to share resources.</p>
+          <span class="textlink">Read it here →</span>
         </div>
       </a>
-      <a class="card reveal d1" href="https://news.rpi.edu/content/2022/10/21/rensselaer-polytechnic-institute-awarded-grant-national-science-foundation-" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+      <a class="card reveal d1" href="/media-center/#story-nsf-award" style="text-decoration:none;color:inherit">
         <div class="pic"><img src="{m("2026/11/swap-carlos-presenting.jpg", 900)}" alt="SWAP team member presenting at a workshop" loading="lazy"></div>
         <div class="body">
-          <p class="meta">RPI News · October 21, 2022</p>
-          <h3>Rensselaer awarded National Science Foundation grant for “Future of Work” project</h3>
-          <p>Why resource sharing matters as nonprofits face staffing gaps, and how the RPI and WPI team plans to build a tool for it.</p>
-          <span class="textlink">Read the story →</span>
+          <p class="meta">WPI News · NSF award</p>
+          <h3>NSF awards WPI and RPI research team $1.8M to create a platform that helps nonprofits find resources and talent</h3>
+          <p>The National Science Foundation grant funds the team building SWAP, a shared platform where nonprofits trade staff time, space and expertise instead of competing for them.</p>
+          <span class="textlink">Read it here →</span>
         </div>
       </a>
     </div>
@@ -649,13 +659,26 @@ def feed_meta(it):
     return f'<p class="meta"><span class="kind k-{it["type"]}">{TYPE_LABEL[it["type"]]}</span>{" · ".join(bits)}{new}</p>'
 
 
+ACTION_LABEL = {"article": "Read →", "video": "Watch →", "motion": "View →"}
+
+
 def feed_action(it):
-    if it["type"] == "article":
-        return f'<a class="textlink stretch" href="{it["url"]}" target="_blank" rel="noopener">Read the story →</a>'
-    if it["type"] == "video":
-        return (f'<button class="textlink stretch" data-play="{it["vimeo"]}" data-title="{esc(it["title"])}" '
-                f'data-sub="{esc(it["source"])}">Watch →</button>')
-    return ""
+    """Every item opens in the on-page story viewer (see site.js)."""
+    return f'<button class="textlink stretch" data-story="{it["id"]}">{ACTION_LABEL[it["type"]]}</button>'
+
+
+def feed_json(feed):
+    """Feed data for the story viewer, with media paths resolved to site URLs."""
+    out = []
+    for it in feed:
+        d = {k: it.get(k) for k in ("id", "type", "title", "source", "date", "summary", "url", "vimeo",
+                                     "length", "live", "quote", "body", "new") if it.get(k)}
+        if it.get("image"):
+            d["img"] = m(it["image"])
+        if it.get("loop"):
+            d["mp4"] = m(it["loop"]).rsplit(".", 1)[0] + ".mp4"
+        out.append(d)
+    return json.dumps(out, ensure_ascii=False).replace("</", "<\\/")
 
 
 def build_media_center():
@@ -677,12 +700,6 @@ def build_media_center():
         f'<article class="fcard reveal d{i % 3}" data-group="{it["type"]}">{feed_media(it)}'
         f'<div class="fbody">{feed_meta(it)}<h3>{esc(it["title"])}</h3><p>{esc(it["summary"])}</p>{feed_action(it)}</div></article>'
         for i, it in enumerate(rest))
-
-    videos = [i for i in feed if i["type"] == "video"]
-    upnext = "".join(
-        f'<button class="un" data-play="{v["vimeo"]}" data-title="{esc(v["title"])}" data-sub="{esc(v["source"])}">'
-        f'<img src="{m(v["image"])}" alt=""><span><b>{esc(v["title"])}</b><small>{esc(v["source"])}</small></span></button>'
-        for v in videos)
 
     counts = {t: sum(1 for i in feed if i["type"] == t) for t in TYPE_LABEL}
     body = f"""
@@ -708,14 +725,20 @@ def build_media_center():
   </div>
 </section>
 
-<dialog class="player" id="player" aria-label="Video player">
-  <div class="pl-top"><div><p class="pl-sub"></p><h3 class="pl-title"></h3></div><button class="close" aria-label="Close">×</button></div>
-  <div class="pl-stage"><div class="pl-frame"></div></div>
-  <div class="pl-next"><p class="eyebrow">More videos</p><div class="un-list">{upnext}</div></div>
+<dialog class="story" id="story" aria-label="Story viewer">
+  <div class="st-bar">
+    <div class="st-prog" aria-hidden="true"></div>
+    <div class="st-tools"><span class="st-count"></span><button class="st-share" type="button">Copy link</button><button class="st-close" type="button" aria-label="Close">×</button></div>
+  </div>
+  <button class="st-nav st-prev" type="button" aria-label="Previous">‹</button>
+  <div class="st-stage" aria-live="polite"></div>
+  <button class="st-nav st-next" type="button" aria-label="Next">›</button>
+  <p class="st-hint">Use ← → or swipe to move through stories</p>
 </dialog>
+<script type="application/json" id="feed-data">{feed_json(feed)}</script>
 """
     page("/media-center/", "Media Center", "News, partner stories, films and motion graphics from SWAP.", body,
-         og_image=m(featured.get("image", "2026/11/swap-roundtable.jpg")))
+         og_image=m(featured.get("image", "2026/11/swap-roundtable.jpg")), css=["story.css"], js=["story.js"])
 
 
 # ------------------------------------------------------------------ INTERACTIVE
