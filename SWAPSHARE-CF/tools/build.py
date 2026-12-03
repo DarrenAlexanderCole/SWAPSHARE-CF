@@ -1,8 +1,10 @@
 """Builds the static SWAP site into ../public.
 
 Run:  python3 tools/build.py
-Cloudflare does not run this; the generated HTML in public/ is committed.
-Edit page text here (or data/*.json for people), rerun, commit.
+Cloudflare runs this on every push (Build command: python3 tools/build.py),
+so only source files need committing: this file, data/*.json and public/assets/*.
+Edit page text here, people in data/team.json / data/partners.json,
+the Media Center in data/feed.json, and voice clips in data/voices.json.
 """
 import json
 import html
@@ -150,6 +152,40 @@ def loop(gif_path, alt, style=""):
             f'aria-label="{esc(alt)}" style="width:100%;display:block"></video></figure>')
 
 
+ICON_PLAY = '<svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+ICON_PAUSE = '<svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
+ICON_SOUND = ('<svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
+              '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>'
+              '<svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
+              '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>')
+
+
+def voice_section(voice_id):
+    """'Hear from the team' player for one clip in data/voices.json (uses voice.css / voice.js)."""
+    v = next(x for x in json.loads((ROOT / "data/voices.json").read_text()) if x["id"] == voice_id)
+    mins, secs = divmod(int(round(v["duration"])), 60)
+    lines = "".join(f'<li><button type="button" data-t="{l["t"]}">{esc(l["text"])}</button></li>' for l in v["lines"])
+    return f"""<section class="section voice-sec">
+  <div class="wrap voice reveal" data-voice="{v["id"]}">
+    <div class="vz"><canvas class="vz-canvas" aria-hidden="true"></canvas><div class="vz-face"><img src="{m(v["photo"])}" alt="Photo of {esc(v["name"])}"></div></div>
+    <div>
+      <p class="eyebrow">Hear from the team</p>
+      <h2>{esc(v["title"])}</h2>
+      <p class="v-who"><b>{esc(v["name"])}</b> · {esc(v["role"])}</p>
+      <div class="v-controls">
+        <button class="v-play" type="button" aria-label="Play" aria-pressed="false">{ICON_PLAY}{ICON_PAUSE}</button>
+        <div class="v-bar"><input class="v-seek" type="range" min="0" max="{v["duration"]}" step="0.1" value="0" aria-label="Seek"><span class="v-time">0:00 / {mins}:{secs:02d}</span></div>
+        <button class="v-mute" type="button" aria-pressed="false" aria-label="Turn sound off">{ICON_SOUND}<span>Sound</span></button>
+        <button class="v-tx-toggle" type="button" aria-expanded="true">Hide transcript</button>
+      </div>
+      <ol class="v-tx" aria-label="Transcript">{lines}</ol>
+      <p class="v-note">Click any line to jump there.</p>
+    </div>
+    <audio src="{v["audio"]}" preload="metadata"></audio>
+  </div>
+</section>"""
+
+
 # ------------------------------------------------------------------ HOME
 def build_home():
     steps = [("Join", "Sign your nonprofit up for a SWAP cohort."),
@@ -196,6 +232,8 @@ def build_home():
     <div class="reveal d2">{vimeo(806073258, "Introduction to SWAP")}</div>
   </div>
 </section>
+
+{voice_section("sarah-stanlick")}
 
 <section class="section soft">
   <div class="wrap split">
@@ -321,7 +359,8 @@ def build_home():
   </div>
 </section>
 """
-    page("/", "Home", "SWAP is a community tool that helps nonprofits turn scarcity into abundance by sharing staff, volunteers, space, and best practices.", body)
+    page("/", "Home", "SWAP is a community tool that helps nonprofits turn scarcity into abundance by sharing staff, volunteers, space, and best practices.", body,
+         css=["voice.css"], js=["voice.js"])
 
 
 # ------------------------------------------------------------------ ABOUT
