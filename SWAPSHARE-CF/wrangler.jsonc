@@ -1,6 +1,6 @@
 // Cloudflare deploy config: serves the static files in ./public.
 {
-  "name": "swapshare",
+  "name": "swapshare-cf",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
