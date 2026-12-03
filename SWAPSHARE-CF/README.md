@@ -4,6 +4,7 @@ The SWAP website, rebuilt from the WordPress.com site (swapshare6.wordpress.com)
 
 ## Deploy on Cloudflare
 Workers & Pages → Create → Import a repository → pick this repo.
+- Root directory: `SWAPSHARE-CF`
 - Build command: *(leave empty)*
 - Deploy command: `npx wrangler deploy` (the default)
 - `wrangler.jsonc` tells Cloudflare to serve the `public/` folder.
@@ -16,6 +17,5 @@ Every push to `main` redeploys automatically.
 - Styles: `public/assets/site.css`. Motion and interactions: `public/assets/site.js`.
 
 ## Media
-Images, GIFs and PDFs currently load from the WordPress.com media library.
-To self-host them, put the files in `public/media/` (keeping the `2026/10`, `2026/11` folders),
-set `MEDIA = "/media"` in `tools/build.py`, and rebuild.
+Images, PDFs and looping videos are self-hosted in `public/media/` (same `2026/10`, `2026/11` folders as WordPress).
+`tools/optimize_media.py` resizes originals from a WordPress media export and writes `data/media-manifest.json`.
