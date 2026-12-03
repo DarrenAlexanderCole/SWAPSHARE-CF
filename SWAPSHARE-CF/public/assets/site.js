@@ -206,4 +206,97 @@
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
   });
+
+  /* Media Center video player: any [data-play="<vimeo id>"] opens #player */
+  var player = document.getElementById("player");
+  if (player) {
+    var frame = player.querySelector(".pl-frame");
+    function play(id, title, sub) {
+      frame.innerHTML = '<iframe src="https://player.vimeo.com/video/' + encodeURIComponent(id) +
+        '?autoplay=1&dnt=1&title=0&byline=0&portrait=0&color=8dc24b" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="' +
+        title.replace(/"/g, "&quot;") + '"></iframe>';
+      player.querySelector(".pl-title").textContent = title;
+      player.querySelector(".pl-sub").textContent = sub || "";
+      player.querySelectorAll(".un").forEach(function (u) { u.setAttribute("aria-current", u.getAttribute("data-play") === id ? "true" : "false"); });
+      if (!player.open) player.showModal();
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-play]");
+      if (!b) return;
+      play(b.getAttribute("data-play"), b.getAttribute("data-title"), b.getAttribute("data-sub"));
+    });
+    player.querySelector(".close").addEventListener("click", function () { player.close(); });
+    player.addEventListener("click", function (e) { if (e.target === player) player.close(); });
+    player.addEventListener("close", function () { frame.innerHTML = ""; });
+  }
+
+  /* Live motion graphic: resources travelling between nonprofits around a ring */
+  function SwapFlow(canvas) {
+    var ctx = canvas.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2), w, h, t = 0, running = false;
+    var kinds = [{ c: "#8dc24b", n: "Staff time" }, { c: "#5aa9e6", n: "Space" }, { c: "#f2b544", n: "Items" }];
+    var orgs = 9, packets = [], swaps = 0;
+    function size() {
+      var r = canvas.getBoundingClientRect(); w = r.width; h = r.height;
+      canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function pos(i, rad) {
+      var a = (i / orgs) * Math.PI * 2 - Math.PI / 2 + t * 0.0006;
+      return { x: w / 2 + Math.cos(a) * rad, y: h / 2 + Math.sin(a) * rad * 0.78 };
+    }
+    function spawn() {
+      var a = Math.floor(Math.random() * orgs), b = (a + 1 + Math.floor(Math.random() * (orgs - 1))) % orgs;
+      packets.push({ a: a, b: b, p: 0, k: kinds[Math.floor(Math.random() * kinds.length)], s: 0.006 + Math.random() * 0.006 });
+    }
+    function draw() {
+      if (!w || !h || canvas.width !== Math.round(w * dpr)) size();
+      t += 16; ctx.clearRect(0, 0, w, h);
+      var g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) / 1.3);
+      g.addColorStop(0, "#173c63"); g.addColorStop(1, "#0f2a47"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      var rad = Math.min(w, h) * 0.36;
+      // links
+      for (var i = 0; i < orgs; i++) for (var j = i + 1; j < orgs; j++) {
+        var p1 = pos(i, rad), p2 = pos(j, rad);
+        ctx.strokeStyle = "rgba(141,194,75,.07)"; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+      // hub
+      ctx.fillStyle = "rgba(141,194,75,.12)"; ctx.beginPath(); ctx.arc(w / 2, h / 2, 26 + Math.sin(t / 500) * 3, 0, 7); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "800 13px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("SWAP", w / 2, h / 2);
+      // packets travel via the hub (matched through SWAP)
+      if (Math.random() < 0.06 && packets.length < 26) spawn();
+      packets = packets.filter(function (k) {
+        k.p += k.s;
+        var A = pos(k.a, rad), B = pos(k.b, rad), x, y, q;
+        if (k.p < 0.5) { q = k.p * 2; x = A.x + (w / 2 - A.x) * q; y = A.y + (h / 2 - A.y) * q; }
+        else { q = (k.p - 0.5) * 2; x = w / 2 + (B.x - w / 2) * q; y = h / 2 + (B.y - h / 2) * q; }
+        ctx.fillStyle = k.k.c; ctx.shadowColor = k.k.c; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+        if (k.p >= 1) { swaps++; return false; }
+        return true;
+      });
+      // nonprofits
+      for (var n = 0; n < orgs; n++) {
+        var p = pos(n, rad);
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 7); ctx.fill();
+        ctx.strokeStyle = "rgba(141,194,75,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, 7); ctx.stroke(); ctx.lineWidth = 1;
+      }
+      // legend + counter
+      ctx.textAlign = "left"; ctx.font = "600 11px Inter, system-ui, sans-serif";
+      kinds.forEach(function (k, i) {
+        ctx.fillStyle = k.c; ctx.beginPath(); ctx.arc(16, h - 18 - i * 18, 4, 0, 7); ctx.fill();
+        ctx.fillStyle = "#d7e2ee"; ctx.fillText(k.n, 26, h - 18 - i * 18);
+      });
+      ctx.textAlign = "right"; ctx.fillStyle = "#8dc24b"; ctx.font = "800 20px Inter, system-ui, sans-serif";
+      ctx.fillText(swaps, w - 16, h - 30); ctx.fillStyle = "#d7e2ee"; ctx.font = "600 11px Inter, system-ui, sans-serif";
+      ctx.fillText("resources shared", w - 16, h - 14);
+      if (running && !reduce) requestAnimationFrame(draw);
+    }
+    size(); window.addEventListener("resize", size);
+    if ("ResizeObserver" in window) new ResizeObserver(function () { size(); if (!running) draw(); }).observe(canvas);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { var was = running; running = e.isIntersecting; if (running && !was) draw(); }); }).observe(canvas);
+    } else { running = true; draw(); }
+    if (reduce) { for (var i = 0; i < 12; i++) spawn(); packets.forEach(function (k) { k.p = Math.random(); }); draw(); }
+  }
+  document.querySelectorAll("canvas.swapflow").forEach(SwapFlow);
 })();

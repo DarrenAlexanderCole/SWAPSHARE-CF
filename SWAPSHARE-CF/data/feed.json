@@ -1,0 +1,92 @@
+[
+ {
+  "type": "article",
+  "featured": true,
+  "new": true,
+  "title": "WPI researchers help nonprofits share resources, save money, and strengthen community ties",
+  "source": "WPI News",
+  "date": "",
+  "summary": "WPI News reports on the SWAP research team and how nonprofits are using the platform to share resources.",
+  "image": "2026/11/swap-roundtable.jpg",
+  "url": "https://www.wpi.edu/news/wpi-researchers-help-nonprofits-share-resources-save-money-and-strengthen-community-ties"
+ },
+ {
+  "type": "video",
+  "title": "Introduction to SWAP",
+  "source": "SWAP",
+  "date": "",
+  "summary": "A short introduction to the platform: how nonprofits post what they have, request what they need, and build capacity together.",
+  "image": "2026/11/swap-codesign-table.jpg",
+  "vimeo": "806073258",
+  "length": "5 min"
+ },
+ {
+  "type": "motion",
+  "title": "The SWAP network, live",
+  "source": "SWAP Motion",
+  "date": "",
+  "summary": "Staff time, space and items flowing between nonprofits in the collaborative. A live, generative animation.",
+  "live": "swapflow"
+ },
+ {
+  "type": "video",
+  "title": "Kevin Armstrong on understanding SWAP's value",
+  "source": "Partner story · Maryland Works",
+  "date": "",
+  "summary": "“Being able to work with the SWAP team to understand the value changed everything.”",
+  "image": "2026/11/swap-team-laptop.jpg",
+  "vimeo": "835841090"
+ },
+ {
+  "type": "article",
+  "title": "NSF awards WPI and RPI research team $1.8M to create a platform that helps nonprofits find resources and talent",
+  "source": "WPI News",
+  "date": "",
+  "summary": "The National Science Foundation grant funds the team building SWAP, a shared platform where nonprofits trade staff time, space and expertise.",
+  "image": "2026/11/swap-carlos-presenting.jpg",
+  "url": "https://www.wpi.edu/news/nsf-awards-wpi-and-rpi-research-team-18m-create-platform-help-nonprofits-find-resources-and"
+ },
+ {
+  "type": "motion",
+  "title": "SWAP logo loop",
+  "source": "SWAP Motion",
+  "date": "",
+  "summary": "The SWAP mark, its green arrows trading places.",
+  "loop": "2026/11/swap-hero-loop.gif"
+ },
+ {
+  "type": "video",
+  "title": "ToolBank Baltimore: cutting waste by 80%",
+  "source": "Partner story · ToolBank Baltimore",
+  "date": "",
+  "summary": "“This swap was valuable because it reduces our waste by 80%.”",
+  "image": "2026/11/toolbank-tool-truck.jpg",
+  "vimeo": "929790483"
+ },
+ {
+  "type": "article",
+  "title": "Rensselaer awarded National Science Foundation grant for “Future of Work” project",
+  "source": "RPI News",
+  "date": "October 21, 2022",
+  "summary": "Why resource sharing matters as nonprofits face staffing gaps, and how the RPI and WPI team plans to build a tool for it.",
+  "image": "2026/11/swap-mike-presenting.jpg",
+  "url": "https://news.rpi.edu/content/2022/10/21/rensselaer-polytechnic-institute-awarded-grant-national-science-foundation-"
+ },
+ {
+  "type": "video",
+  "title": "Jen Spiker on a new way to collaborate",
+  "source": "Partner story · Maryland Works",
+  "date": "",
+  "summary": "“This is a platform that changes the way we think about collaboration.”",
+  "image": "2026/11/swap-sticky-notes.jpg",
+  "vimeo": "843336383"
+ },
+ {
+  "type": "motion",
+  "title": "Co-design sketch",
+  "source": "SWAP Motion",
+  "date": "",
+  "summary": "Hand-drawn lines and circles coming together into SWAP.",
+  "loop": "2026/11/swap-codesign-sketch.gif"
+ }
+]
