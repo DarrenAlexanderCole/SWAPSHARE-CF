@@ -52,9 +52,9 @@ def render(voice_id, root, media):
       <p class="v-now-text">{esc(v["lines"][0]["text"])}</p>
     </div>
     <div class="v-full">
-      <div class="v-full-head"><p class="eyebrow">Full transcript</p><button class="v-tx-toggle" type="button" aria-expanded="true">Hide transcript</button></div>
-      <div class="v-tx" aria-label="Transcript">{transcript}</div>
-      <p class="v-note">Select any sentence to hear it.</p>
+      <div class="v-full-head"><p class="eyebrow">Full transcript</p><button class="v-tx-toggle" type="button" aria-expanded="false" aria-controls="tx-{esc(v["id"])}">Show transcript</button></div>
+      <div class="v-tx" id="tx-{esc(v["id"])}" aria-label="Transcript" hidden>{transcript}</div>
+      <p class="v-note" hidden>Select any sentence to hear it.</p>
     </div>
     <audio src="{esc(v["audio"])}" preload="metadata"></audio>
   </div>

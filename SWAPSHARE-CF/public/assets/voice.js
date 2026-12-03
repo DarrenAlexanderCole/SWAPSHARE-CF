@@ -14,7 +14,7 @@
     var audio = root.querySelector("audio");
     var playBtn = root.querySelector(".v-play"), muteBtn = root.querySelector(".v-mute");
     var seek = root.querySelector(".v-seek"), timeEl = root.querySelector(".v-time");
-    var tx = root.querySelector(".v-tx"), txToggle = root.querySelector(".v-tx-toggle");
+    var tx = root.querySelector(".v-tx"), txToggle = root.querySelector(".v-tx-toggle"), note = root.querySelector(".v-note");
     var lines = Array.prototype.slice.call(root.querySelectorAll(".v-tx [data-t]"));
     var starts = lines.map(function (l) { return parseFloat(l.getAttribute("data-t")); });
     var nowLabel = root.querySelector(".v-now-label"), nowText = root.querySelector(".v-now-text");
@@ -62,7 +62,7 @@
     seek.addEventListener("input", function () { audio.currentTime = parseFloat(seek.value); });
     lines.forEach(function (l, i) { l.addEventListener("click", function () { start(starts[i]); }); });
     if (txToggle) txToggle.addEventListener("click", function () {
-      tx.hidden = !tx.hidden;
+      tx.hidden = !tx.hidden; if (note) note.hidden = tx.hidden;
       txToggle.setAttribute("aria-expanded", tx.hidden ? "false" : "true");
       txToggle.textContent = tx.hidden ? "Show transcript" : "Hide transcript";
     });
@@ -76,12 +76,22 @@
           var s = document.createElement("span"); s.className = "w"; s.textContent = w + (k < all.length - 1 ? " " : "");
           nowText.appendChild(s); return s;
         });
+        fit();
         nowText.classList.remove("swap");
       };
       if (reduce) { render(); return; }
       nowText.classList.add("swap");
       setTimeout(render, 280);
     }
+    /* the sentence sits in a fixed-height box; long sentences shrink to fit so nothing around it moves */
+    function fit() {
+      nowText.style.fontSize = "";
+      var size = parseFloat(getComputedStyle(nowText).fontSize), min = size * 0.55;
+      while (nowText.scrollHeight > nowText.clientHeight + 1 && size > min) {
+        size *= 0.94; nowText.style.fontSize = size + "px";
+      }
+    }
+    window.addEventListener("resize", fit);
     function lightWords() {
       if (active < 0 || !words.length) return;
       var a = starts[active], b = active + 1 < starts.length ? starts[active + 1] : (audio.duration || a + 5);
