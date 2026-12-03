@@ -1,5 +1,6 @@
 [
  {
+  "id": "wpi-researchers-help-nonprofits",
   "type": "article",
   "featured": true,
   "new": true,
@@ -11,6 +12,7 @@
   "url": "https://www.wpi.edu/news/wpi-researchers-help-nonprofits-share-resources-save-money-and-strengthen-community-ties"
  },
  {
+  "id": "intro-to-swap",
   "type": "video",
   "title": "Introduction to SWAP",
   "source": "SWAP",
@@ -21,6 +23,7 @@
   "length": "5 min"
  },
  {
+  "id": "swap-network-live",
   "type": "motion",
   "title": "The SWAP network, live",
   "source": "SWAP Motion",
@@ -29,6 +32,7 @@
   "live": "swapflow"
  },
  {
+  "id": "kevin-armstrong",
   "type": "video",
   "title": "Kevin Armstrong on understanding SWAP's value",
   "source": "Partner story · Maryland Works",
@@ -38,6 +42,7 @@
   "vimeo": "835841090"
  },
  {
+  "id": "nsf-award",
   "type": "article",
   "title": "NSF awards WPI and RPI research team $1.8M to create a platform that helps nonprofits find resources and talent",
   "source": "WPI News",
@@ -47,6 +52,7 @@
   "url": "https://www.wpi.edu/news/nsf-awards-wpi-and-rpi-research-team-18m-create-platform-help-nonprofits-find-resources-and"
  },
  {
+  "id": "swap-logo-loop",
   "type": "motion",
   "title": "SWAP logo loop",
   "source": "SWAP Motion",
@@ -55,6 +61,7 @@
   "loop": "2026/11/swap-hero-loop.gif"
  },
  {
+  "id": "toolbank-baltimore",
   "type": "video",
   "title": "ToolBank Baltimore: cutting waste by 80%",
   "source": "Partner story · ToolBank Baltimore",
@@ -64,6 +71,7 @@
   "vimeo": "929790483"
  },
  {
+  "id": "rpi-future-of-work",
   "type": "article",
   "title": "Rensselaer awarded National Science Foundation grant for “Future of Work” project",
   "source": "RPI News",
@@ -73,6 +81,7 @@
   "url": "https://news.rpi.edu/content/2022/10/21/rensselaer-polytechnic-institute-awarded-grant-national-science-foundation-"
  },
  {
+  "id": "jen-spiker",
   "type": "video",
   "title": "Jen Spiker on a new way to collaborate",
   "source": "Partner story · Maryland Works",
@@ -82,6 +91,7 @@
   "vimeo": "843336383"
  },
  {
+  "id": "codesign-sketch",
   "type": "motion",
   "title": "Co-design sketch",
   "source": "SWAP Motion",

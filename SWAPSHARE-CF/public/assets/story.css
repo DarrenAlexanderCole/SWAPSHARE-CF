@@ -1,0 +1,55 @@
+/* SWAP — Media Center story viewer. Loaded only on /media-center/. */
+dialog.story { border: 0; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #08172a; color: #d7e2ee; overflow: hidden; }
+dialog.story::backdrop { background: #08172a; }
+dialog.story[open] { display: grid; grid-template-rows: auto 1fr auto; animation: fadein .25s ease-out; }
+@keyframes fadein { from { opacity: 0; } }
+.st-bar { padding: 14px clamp(1rem, 3vw, 2rem) 6px; display: grid; gap: 10px; position: relative; z-index: 3; }
+.st-prog { display: flex; gap: 5px; }
+.st-prog i { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); cursor: pointer; transition: background .3s; position: relative; overflow: hidden; }
+.st-prog i.done { background: var(--green); }
+.st-prog i.on { background: rgba(141,194,75,.35); }
+.st-prog i.on::after { content: ""; position: absolute; inset: 0; background: var(--green); transform-origin: left; animation: fill 1.2s ease-out forwards; }
+@keyframes fill { from { transform: scaleX(0); } }
+.st-tools { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; }
+.st-count { margin-right: auto; font-size: .85rem; font-weight: 600; color: #8ea2b8; letter-spacing: .05em; }
+.st-share, .st-close { background: rgba(255,255,255,.1); color: #fff; border: 0; border-radius: 999px; cursor: pointer; font: inherit; }
+.st-share { padding: .45em 1em; font-size: .85rem; font-weight: 600; }
+.st-close { width: 40px; height: 40px; font-size: 1.4rem; }
+.st-share:hover, .st-close:hover { background: rgba(255,255,255,.2); }
+.st-stage { position: relative; overflow: hidden; display: grid; place-items: center; padding: 0 clamp(3.5rem, 7vw, 6rem); min-height: 0; }
+.st-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(255,255,255,.1); color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; transition: background .2s; }
+.st-nav:hover { background: var(--green); color: var(--navy); }
+.st-prev { left: clamp(.5rem, 2vw, 1.5rem); }
+.st-next { right: clamp(.5rem, 2vw, 1.5rem); }
+.st-hint { text-align: center; font-size: .78rem; color: #5f7590; margin: 0; padding: 8px 0 14px; }
+.sl { width: min(1180px, 100%); max-height: 100%; opacity: 0; transition: opacity .45s ease, transform .45s ease; }
+.sl.from-right { transform: translateX(40px); } .sl.from-left { transform: translateX(-40px); }
+.sl.in { opacity: 1; transform: none; }
+.sl h2 { color: #fff; font-size: clamp(1.5rem, 2.8vw, 2.4rem); }
+.sl .meta { color: #8ea2b8; }
+.sl-article { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.sl-media { border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3.4; box-shadow: 0 30px 70px rgba(0,0,0,.45); }
+.sl-media img { width: 100%; height: 100%; object-fit: cover; animation: kenburns 18s ease-out forwards; }
+@keyframes kenburns { from { transform: scale(1.12) translate(2%, 2%); } to { transform: scale(1); } }
+.sl-read { max-height: 70dvh; overflow-y: auto; padding-right: .5rem; }
+.sl-read .dek { font-size: 1.15rem; color: #d7e2ee; }
+.sl-read p { color: #b9c8d8; }
+.sl-read blockquote { color: #fff; border-left-color: var(--green); font-size: 1.3rem; margin: 1.5rem 0; }
+.sl-media-item { display: grid; gap: 1.25rem; justify-items: center; }
+.sl-frame { width: min(100%, calc(64dvh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000; position: relative; box-shadow: 0 30px 70px rgba(0,0,0,.45); }
+.sl-motion .sl-frame { background: #fff; }
+.sl-frame iframe, .sl-frame video, .sl-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; display: block; }
+.sl-cap { text-align: center; max-width: 720px; }
+.sl-cap .meta { justify-content: center; }
+.sl-cap h2 { margin-bottom: .3em; }
+.sl-cap p { color: #b9c8d8; margin: 0; }
+@media (max-width: 860px) {
+  .st-stage { padding: 0 1rem; align-items: start; overflow-y: auto; }
+  .st-nav { top: auto; bottom: 8px; transform: none; width: 44px; height: 44px; font-size: 1.6rem; }
+  .sl-article { grid-template-columns: 1fr; gap: 1rem; padding-bottom: 4rem; }
+  .sl-media { aspect-ratio: 16 / 10; }
+  .sl-read { max-height: none; overflow: visible; }
+  .sl-media-item { padding-bottom: 4rem; }
+  .st-hint { display: none; }
+}
+
