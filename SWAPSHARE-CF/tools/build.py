@@ -9,6 +9,7 @@ the Media Center in data/feed.json, and voice clips in data/voices.json.
 import json
 import html
 import hashlib
+import importlib
 from pathlib import Path
 
 from voice_section import render as voice_render  # tools/voice_section.py
@@ -784,4 +785,7 @@ def build_404():
 
 if __name__ == "__main__":
     build_home(); build_about(); build_resources(); build_team(); build_partners(); build_media_center(); build_interactive(); build_404()
+    # extra pages: any tools/<name>_page.py with build(page, m, esc), e.g. sim_page.py -> /swap-simulator/
+    for extra in sorted(Path(__file__).parent.glob("*_page.py")):
+        importlib.import_module(extra.stem).build(page, m, esc)
     print("Built:", sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*.html")))
