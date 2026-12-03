@@ -9,49 +9,60 @@
   "title": "Why SWAP matters for collective impact",
   "lines": [
    {
-    "t": 0.06,
-    "text": "Hi, everyone."
+    "t": 0.17,
+    "text": "Hi, everyone.",
+    "w": [0.17, 2.68]
    },
    {
-    "t": 0.77,
-    "text": "My name is Sarah Stanlick."
+    "t": 3.11,
+    "text": "My name is Sarah Stanlick.",
+    "w": [3.11, 3.21, 3.36, 3.52, 3.83]
    },
    {
-    "t": 2.54,
-    "text": "I'm a faculty member at Worcester Polytechnic Institute."
+    "t": 4.33,
+    "text": "I'm a faculty member at Worcester Polytechnic Institute.",
+    "w": [4.33, 4.46, 4.53, 4.93, 5.24, 5.33, 5.57, 6.26]
    },
    {
-    "t": 5.38,
-    "text": "My focus area is on the social science research aspects and the community-engaged research that is happening here as we try to understand the impact and the possibility of what SWAP might be able to do,"
+    "t": 7.19,
+    "text": "My focus area is on the social science research aspects and the community-engaged research that is happening here as we try to understand the impact and the possibility of what SWAP might be able to do,",
+    "w": [7.19, 7.34, 7.73, 8.1, 8.41, 8.59, 8.79, 9.09, 9.46, 9.85, 10.42, 10.53, 10.61, 11.59, 12.42, 12.63, 12.76, 13.13, 13.4, 13.57, 13.66, 13.84, 13.9, 14.34, 14.47, 14.81, 14.93, 14.99, 15.64, 15.76, 15.91, 16.33, 16.52, 16.62, 16.8, 16.94]
    },
    {
-    "t": 18.14,
-    "text": "not only for this ecosystem here in Columbia, Maryland, and Howard County,"
+    "t": 17.68,
+    "text": "not only for this ecosystem here in Columbia, Maryland, and Howard County,",
+    "w": [17.68, 17.85, 18.05, 18.19, 18.53, 19.6, 19.97, 20.41, 21.26, 22.09, 22.45, 22.8]
    },
    {
-    "t": 22.39,
-    "text": "but also to think about how this could be translated to nonprofits around the country."
+    "t": 23.56,
+    "text": "but also to think about how this could be translated to nonprofits around the country.",
+    "w": [23.56, 23.83, 24.31, 24.44, 24.67, 25.0, 25.28, 25.46, 25.58, 25.67, 26.35, 27.05, 28.18, 28.48, 28.54]
    },
    {
-    "t": 27.71,
-    "text": "I think that one of the big missed opportunities for nonprofits and folks doing mission-based work is the opportunity to really look at their work as a collective impact towards the larger, more audacious goals that are three to five years out."
+    "t": 29.51,
+    "text": "I think that one of the big missed opportunities for nonprofits and folks doing mission-based work is the opportunity to really look at their work as a collective impact towards the larger, more audacious goals that are three to five years out.",
+    "w": [29.51, 29.6, 29.89, 29.98, 30.14, 30.2, 30.26, 30.48, 30.74, 31.49, 32.0, 32.74, 32.85, 33.08, 33.3, 33.88, 34.52, 34.6, 34.71, 35.47, 35.64, 35.98, 36.23, 36.33, 36.76, 36.95, 37.06, 37.09, 37.51, 38.03, 38.81, 38.9, 39.91, 40.18, 40.68, 41.09, 41.2, 41.33, 41.57, 41.63, 41.92, 42.25]
    },
    {
-    "t": 44.9,
+    "t": 44.7,
     "text": "There are things that you all are seeing as your vision long term,",
-    "para": true
+    "para": true,
+    "w": [44.7, 45.07, 45.14, 45.51, 45.65, 45.88, 46.21, 46.38, 46.74, 46.83, 46.99, 47.5, 47.77]
    },
    {
-    "t": 50.94,
-    "text": "and being able to mobilize resources to connect with one another and to build not only shared understanding across the different nonprofits,"
+    "t": 48.64,
+    "text": "and being able to mobilize resources to connect with one another and to build not only shared understanding across the different nonprofits,",
+    "w": [48.64, 49.16, 49.42, 49.64, 49.78, 50.39, 51.13, 51.26, 51.61, 51.75, 51.93, 52.41, 52.82, 52.94, 53.52, 53.66, 53.84, 54.11, 54.81, 55.16, 55.29, 55.62]
    },
    {
-    "t": 61.15,
-    "text": "but also a real understanding of what it means to mutually aid one another in your efforts,"
+    "t": 56.66,
+    "text": "but also a real understanding of what it means to mutually aid one another in your efforts,",
+    "w": [56.66, 56.8, 57.09, 57.23, 57.51, 58.09, 58.19, 58.31, 58.42, 58.73, 58.95, 59.55, 59.72, 59.9, 60.27, 60.54, 60.71]
    },
    {
-    "t": 69.05,
-    "text": "I think is something that's pretty impactful and could lead to big systemic changes towards more just, equitable, and inclusive societies."
+    "t": 61.64,
+    "text": "I think is something that's pretty impactful and could lead to big systemic changes towards more just, equitable, and inclusive societies.",
+    "w": [61.64, 61.73, 61.99, 62.2, 62.77, 62.96, 63.28, 64.24, 64.38, 64.7, 64.92, 65.38, 65.72, 66.3, 67.15, 67.62, 68.0, 68.38, 69.04, 69.21, 70.0]
    }
   ]
  }

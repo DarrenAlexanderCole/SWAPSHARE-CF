@@ -2,7 +2,8 @@
 
 Clips live in data/voices.json:
   id, name, role, photo (media path), audio (site URL), duration (seconds), title,
-  lines: [{t: start seconds, text: sentence, para: true on the first line of a new paragraph}]
+  lines: [{t: start seconds, text: sentence, w: start time of each word (optional), para: true on the first line of a new paragraph}]
+  Word times come from aligning the transcript to the audio (see tools/align_voice.py).
 """
 import json
 import html
@@ -29,7 +30,8 @@ def render(voice_id, root, media):
         if line.get("para") and cur:
             paras.append(cur)
             cur = []
-        cur.append(f'<button type="button" data-t="{line["t"]}">{esc(line["text"])}</button>')
+        wt = f' data-w="{",".join(str(x) for x in line["w"])}"' if line.get("w") else ""
+        cur.append(f'<button type="button" data-t="{line["t"]}"{wt}>{esc(line["text"])}</button>')
     if cur:
         paras.append(cur)
     transcript = "".join("<p>" + " ".join(p) + "</p>" for p in paras)

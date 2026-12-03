@@ -17,6 +17,7 @@
     var tx = root.querySelector(".v-tx"), txToggle = root.querySelector(".v-tx-toggle"), note = root.querySelector(".v-note");
     var lines = Array.prototype.slice.call(root.querySelectorAll(".v-tx [data-t]"));
     var starts = lines.map(function (l) { return parseFloat(l.getAttribute("data-t")); });
+    var wordTimes = lines.map(function (l) { var w = l.getAttribute("data-w"); return w ? w.split(",").map(parseFloat) : null; });
     var nowLabel = root.querySelector(".v-now-label"), nowText = root.querySelector(".v-now-text");
     var canvas = root.querySelector(".vz-canvas"), ctx = canvas.getContext("2d");
     var actx = null, analyser = null, freq = null, wave = null, active = -1, words = [];
@@ -94,9 +95,17 @@
     window.addEventListener("resize", fit);
     function lightWords() {
       if (active < 0 || !words.length) return;
-      var a = starts[active], b = active + 1 < starts.length ? starts[active + 1] : (audio.duration || a + 5);
-      var p = Math.max(0, Math.min(1, (audio.currentTime - a) / Math.max(0.5, (b - a) * 0.92)));
-      var n = Math.ceil(p * words.length);
+      var t = audio.currentTime, wt = wordTimes[active], n, p;
+      if (wt && wt.length === words.length) {
+        /* exact: each word lights when it is spoken */
+        n = 0; while (n < wt.length && wt[n] <= t + 0.08) n++;
+        p = n < wt.length ? 0 : 1;
+      } else {
+        /* fallback: spread the words evenly across the sentence */
+        var a = starts[active], b = active + 1 < starts.length ? starts[active + 1] : (audio.duration || a + 5);
+        p = Math.max(0, Math.min(1, (t - a) / Math.max(0.5, (b - a) * 0.92)));
+        n = Math.ceil(p * words.length);
+      }
       for (var k = 0; k < words.length; k++) {
         words[k].classList.toggle("lit", k < n);
         words[k].classList.toggle("edge", k === n - 1 && p < 1);
