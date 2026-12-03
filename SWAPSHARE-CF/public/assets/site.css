@@ -119,7 +119,7 @@ blockquote { margin: 0; font-size: clamp(1.3rem, 2.2vw, 1.75rem); line-height: 1
 blockquote footer { font-size: .95rem; font-weight: 500; color: var(--slate); margin-top: 1rem; letter-spacing: 0; }
 blockquote footer strong { color: var(--navy); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.25rem; }
-.pair .frame { aspect-ratio: 4 / 3; }
+.pair .frame { aspect-ratio: 3 / 4; }
 
 /* Gallery */
 .gallery { display: grid; grid-template-columns: 1.6fr 1fr; grid-auto-rows: 260px; gap: 1rem; }
@@ -291,6 +291,7 @@ dialog.lightbox p { color: #d7e2ee; text-align: center; margin: .8rem 0 0; }
 
 .fm { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--navy); }
 .fm img, .fm video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
+.fm img { object-position: 50% 20%; }
 .fm.loop { background: #fff; }
 .fm.loop video { object-fit: contain; }
 .fm.live canvas { width: 100%; height: 100%; display: block; }
