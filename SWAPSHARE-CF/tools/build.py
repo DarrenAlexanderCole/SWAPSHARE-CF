@@ -42,7 +42,7 @@ def esc(s):
 
 
 NAV = [("/", "Home"), ("/about/", "About"), ("/resources/", "Resources"),
-       ("/team/", "Team"), ("/nonprofit-partners/", "Partners"), ("/interactive/", "Interactive")]
+       ("/team/", "Team"), ("/nonprofit-partners/", "Partners"), ("/media-center/", "Media"), ("/interactive/", "Interactive")]
 
 
 def page(path, title, desc, body, og_image=None):
@@ -90,7 +90,7 @@ def page(path, title, desc, body, og_image=None):
         <img src="{m('2026/10/swap-logo-trimmed.png', 220)}" alt="SWAP logo">
         <p>A community tool for sharing staff and resources between nonprofits.</p>
       </div>
-      <div><h4>EXPLORE</h4><a href="/about/">About</a><a href="/resources/">Resources</a><a href="/team/">Team</a><a href="/nonprofit-partners/">Partners</a><a href="/interactive/">Interactive</a></div>
+      <div><h4>EXPLORE</h4><a href="/about/">About</a><a href="/resources/">Resources</a><a href="/team/">Team</a><a href="/nonprofit-partners/">Partners</a><a href="/media-center/">Media Center</a><a href="/interactive/">Interactive</a></div>
       <div><h4>GET INVOLVED</h4><a href="{HUB}">Launch SWAP Hub</a><a href="{JOIN}">Join the pilot</a><a href="{GIVE}">Support the Giving Fund</a></div>
       <div><h4>CONTACT</h4><p>Rita Hamlet<br>SWAP Project Coordinator</p><a href="mailto:rjeanhamlet@gmail.com">rjeanhamlet@gmail.com</a></div>
     </div>
@@ -257,7 +257,7 @@ def build_home():
 
 <section class="section">
   <div class="wrap">
-    <div class="reveal" style="margin-bottom:2rem"><p class="eyebrow">News</p><h2>In the news.</h2></div>
+    <div class="reveal head-row"><div><p class="eyebrow">News</p><h2>In the news.</h2></div><a class="btn btn-outline" href="/media-center/">Visit the Media Center →</a></div>
     <div class="news">
       <a class="card feature reveal" href="https://www.wpi.edu/news/nsf-awards-wpi-and-rpi-research-team-18m-create-platform-help-nonprofits-find-resources-and" target="_blank" rel="noopener" style="text-decoration:none">
         <img src="{m("2026/11/swap-roundtable.jpg", 1400)}" alt="" loading="lazy">
@@ -624,6 +624,100 @@ def build_partners():
          og_image=m("2026/11/swap-andy-room.jpg", 1200))
 
 
+# ------------------------------------------------------------------ MEDIA CENTER
+TYPE_LABEL = {"article": "News", "video": "Video", "motion": "Motion"}
+PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+
+
+def feed_media(it, big=False):
+    """The visual part of a feed item."""
+    if it.get("live") == "swapflow":
+        return '<div class="fm live"><canvas class="swapflow" aria-label="Animation of resources moving between nonprofits"></canvas></div>'
+    if it.get("loop"):
+        mp4 = m(it["loop"]).rsplit(".", 1)[0] + ".mp4"
+        return f'<div class="fm loop"><video src="{mp4}" autoplay muted loop playsinline aria-label="{esc(it["title"])}"></video></div>'
+    pic = f'<img src="{m(it["image"])}" alt="" loading="lazy">'
+    if it["type"] == "video":
+        length = f'<span class="len">{esc(it["length"])}</span>' if it.get("length") else ""
+        return f'<div class="fm vid">{pic}<span class="playbtn">{PLAY_SVG}</span>{length}</div>'
+    return f'<div class="fm">{pic}</div>'
+
+
+def feed_meta(it):
+    bits = [esc(it["source"])] + ([esc(it["date"])] if it.get("date") else [])
+    new = '<span class="newtag">New</span>' if it.get("new") else ""
+    return f'<p class="meta"><span class="kind k-{it["type"]}">{TYPE_LABEL[it["type"]]}</span>{" · ".join(bits)}{new}</p>'
+
+
+def feed_action(it):
+    if it["type"] == "article":
+        return f'<a class="textlink stretch" href="{it["url"]}" target="_blank" rel="noopener">Read the story →</a>'
+    if it["type"] == "video":
+        return (f'<button class="textlink stretch" data-play="{it["vimeo"]}" data-title="{esc(it["title"])}" '
+                f'data-sub="{esc(it["source"])}">Watch →</button>')
+    return ""
+
+
+def build_media_center():
+    feed = json.loads((ROOT / "data/feed.json").read_text())
+    featured = next((i for i in feed if i.get("featured")), feed[0])
+    rest = [i for i in feed if i is not featured]
+
+    feat = f"""<article class="feat reveal">
+  {feed_media(featured, big=True)}
+  <div class="fbody">
+    {feed_meta(featured)}
+    <h2>{esc(featured["title"])}</h2>
+    <p>{esc(featured["summary"])}</p>
+    {feed_action(featured)}
+  </div>
+</article>"""
+
+    cards = "".join(
+        f'<article class="fcard reveal d{i % 3}" data-group="{it["type"]}">{feed_media(it)}'
+        f'<div class="fbody">{feed_meta(it)}<h3>{esc(it["title"])}</h3><p>{esc(it["summary"])}</p>{feed_action(it)}</div></article>'
+        for i, it in enumerate(rest))
+
+    videos = [i for i in feed if i["type"] == "video"]
+    upnext = "".join(
+        f'<button class="un" data-play="{v["vimeo"]}" data-title="{esc(v["title"])}" data-sub="{esc(v["source"])}">'
+        f'<img src="{m(v["image"])}" alt=""><span><b>{esc(v["title"])}</b><small>{esc(v["source"])}</small></span></button>'
+        for v in videos)
+
+    counts = {t: sum(1 for i in feed if i["type"] == t) for t in TYPE_LABEL}
+    body = f"""
+<section class="mc-head has-net">
+  <canvas class="net" data-tone="dark" data-density=".8" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="eyebrow reveal">Media Center</p>
+    <h1 class="reveal d1">Stories, films and motion from SWAP.</h1>
+    <p class="lede reveal d2">News coverage, partner stories and animations from the people building a fairer way for nonprofits to share.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:3rem">
+  <div class="wrap">
+    {feat}
+    <div class="filters mc-filters" data-target="#feed" role="tablist" aria-label="Filter media">
+      <button class="tab" data-filter="all" aria-selected="true">Everything · {len(rest)}</button>
+      <button class="tab" data-filter="article" aria-selected="false">News · {counts["article"] - (featured["type"] == "article")}</button>
+      <button class="tab" data-filter="video" aria-selected="false">Videos · {counts["video"] - (featured["type"] == "video")}</button>
+      <button class="tab" data-filter="motion" aria-selected="false">Motion · {counts["motion"] - (featured["type"] == "motion")}</button>
+    </div>
+    <div class="feed" id="feed">{cards}</div>
+  </div>
+</section>
+
+<dialog class="player" id="player" aria-label="Video player">
+  <div class="pl-top"><div><p class="pl-sub"></p><h3 class="pl-title"></h3></div><button class="close" aria-label="Close">×</button></div>
+  <div class="pl-stage"><div class="pl-frame"></div></div>
+  <div class="pl-next"><p class="eyebrow">More videos</p><div class="un-list">{upnext}</div></div>
+</dialog>
+"""
+    page("/media-center/", "Media Center", "News, partner stories, films and motion graphics from SWAP.", body,
+         og_image=m(featured.get("image", "2026/11/swap-roundtable.jpg")))
+
+
 # ------------------------------------------------------------------ INTERACTIVE
 def build_interactive():
     body = f"""
@@ -654,5 +748,5 @@ def build_404():
 
 
 if __name__ == "__main__":
-    build_home(); build_about(); build_resources(); build_team(); build_partners(); build_interactive(); build_404()
+    build_home(); build_about(); build_resources(); build_team(); build_partners(); build_media_center(); build_interactive(); build_404()
     print("Built:", sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*.html")))
