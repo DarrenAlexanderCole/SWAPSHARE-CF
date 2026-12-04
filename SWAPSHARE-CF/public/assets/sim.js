@@ -1,17 +1,15 @@
-/* SWAP Simulator — walkthrough infographics + mock Offer/Bid round (D3 v7).
+/* SWAP — Interactive page: mock Offer/Bid round (D3 v7) + Resa full-screen button.
    Sample cohort and bids are fictional. Award rules follow the SWAP Hub User Guide:
    higher bids are more likely to win, the winner pays its bid, and no one is awarded
    more than its credit balance plus credits it earns in the same episode. */
 (function () {
   "use strict";
-  /* infographics: play their light animation once they scroll into view */
-  var igs = document.querySelectorAll(".ig-sec");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("play"); io.unobserve(e.target); } });
-    }, { threshold: 0.25 });
-    igs.forEach(function (el) { io.observe(el); });
-  } else igs.forEach(function (el) { el.classList.add("play"); });
+  /* Resa: full-screen button for the embedded experience */
+  var resaBtn = document.getElementById("resa-full");
+  if (resaBtn) resaBtn.addEventListener("click", function () {
+    var f = document.querySelector(".resa-frame");
+    if (f && f.requestFullscreen) f.requestFullscreen(); else if (f && f.webkitRequestFullscreen) f.webkitRequestFullscreen();
+  });
 
   if (!window.d3) return;
   var d3 = window.d3;

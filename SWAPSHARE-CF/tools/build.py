@@ -27,7 +27,6 @@ MANIFEST = json.loads(_manifest_path.read_text()) if _manifest_path.exists() els
 HUB = "https://swap-1.wpi.edu/"
 JOIN = "mailto:rjeanhamlet@gmail.com"
 GIVE = "https://www.paypal.com/us/fundraiser/charity/4835137"
-INTERACTIVE = "https://darrenalexandercole.github.io/swapshare-interactive/"
 
 
 def m(path, w=None):
@@ -105,7 +104,7 @@ def page(path, title, desc, body, og_image=None, css=(), js=()):
         <img src="{m('2026/10/swap-logo-trimmed.png', 220)}" alt="SWAP logo">
         <p>A community tool for sharing staff and resources between nonprofits.</p>
       </div>
-      <div><h4>EXPLORE</h4><a href="/about/">About</a><a href="/resources/">Resources</a><a href="/team/">Team</a><a href="/nonprofit-partners/">Partners</a><a href="/media-center/">Media Center</a><a href="/interactive/">Interactive</a></div>
+      <div><h4>EXPLORE</h4><a href="/about/">About</a><a href="/resources/">Resources</a><a href="/team/">Team</a><a href="/nonprofit-partners/">Partners</a><a href="/how-it-works/">How it works</a><a href="/media-center/">Media Center</a><a href="/interactive/">Interactive</a></div>
       <div><h4>GET INVOLVED</h4><a href="{HUB}">Launch SWAP Hub</a><a href="{JOIN}">Join the pilot</a><a href="{GIVE}">Support the Giving Fund</a></div>
       <div><h4>CONTACT</h4><p>Rita Hamlet<br>SWAP Project Coordinator</p><a href="mailto:rjeanhamlet@gmail.com">rjeanhamlet@gmail.com</a></div>
     </div>
@@ -193,6 +192,7 @@ def build_home():
   <div class="wrap">
     <div class="center reveal" style="margin-bottom:3rem"><p class="eyebrow">How it works</p><h2>Five steps from need to impact.</h2></div>
     <div class="steps"><div class="steps-line" aria-hidden="true"></div>{steps_html}</div>
+    <p class="center reveal" style="margin:2.5rem 0 0"><a class="btn btn-navy" href="/how-it-works/">See the SWAP Hub step by step</a> <a class="btn btn-outline" href="/interactive/">Try a mock episode</a></p>
   </div>
 </section>
 
@@ -754,25 +754,6 @@ def build_media_center():
          og_image=m(featured.get("image", "2026/11/swap-roundtable.jpg")), css=["story.css"], js=["story.js"])
 
 
-# ------------------------------------------------------------------ INTERACTIVE
-def build_interactive():
-    body = f"""
-<section class="section">
-  <div class="wrap" style="max-width:980px">
-    <div class="experience reveal">
-      <canvas class="net" data-tone="dark" aria-hidden="true"></canvas>
-      <p class="eyebrow">Interactive</p>
-      <h2>What does sharing mean to you?</h2>
-      <p class="lede">Meet <strong>Resa</strong>, a resource who spends time with the SWAP team. Join a guided conversation about what sharing means, discover how collaboration can help nonprofits access resources, and explore the film <em>(Ex)Change</em>.</p>
-      <div class="btns" style="justify-content:center"><a class="btn btn-green" href="{INTERACTIVE}">Start the Interactive Experience</a></div>
-      <p style="margin-top:1.5rem;font-size:.9rem;color:#8ea2b8">The interactive experience opens in a separate page. When you're finished, return here to explore more about SWAPShare.</p>
-    </div>
-  </div>
-</section>
-"""
-    page("/interactive/", "Interactive", "Meet Resa and explore what sharing means to you.", body)
-
-
 def build_404():
     body = """<section class="section"><div class="wrap center" style="max-width:640px">
 <p class="eyebrow">404</p><h1>This page wandered off.</h1><p class="lede">It may have moved when the site was rebuilt.</p>
@@ -783,9 +764,21 @@ def build_404():
     src.unlink(); src.parent.rmdir()
 
 
+def page_modules():
+    """Extra pages: every tools/<name>_page.py with build(page, m, esc).
+    A module can also set NAV = (href, label, after_href) to add itself to the menu after an existing item."""
+    mods = [importlib.import_module(f.stem) for f in sorted(Path(__file__).parent.glob("*_page.py"))]
+    for mod in mods:
+        if getattr(mod, "NAV", None):
+            href, label, after = mod.NAV
+            i = next((k for k, (h, _) in enumerate(NAV) if h == after), len(NAV) - 1)
+            NAV.insert(i + 1, (href, label))
+    return mods
+
+
 if __name__ == "__main__":
-    build_home(); build_about(); build_resources(); build_team(); build_partners(); build_media_center(); build_interactive(); build_404()
-    # extra pages: any tools/<name>_page.py with build(page, m, esc), e.g. sim_page.py -> /swap-simulator/
-    for extra in sorted(Path(__file__).parent.glob("*_page.py")):
-        importlib.import_module(extra.stem).build(page, m, esc)
+    extras = page_modules()  # first, so their menu items appear on every page
+    build_home(); build_about(); build_resources(); build_team(); build_partners(); build_media_center(); build_404()
+    for mod in extras:
+        mod.build(page, m, esc)
     print("Built:", sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*.html")))
