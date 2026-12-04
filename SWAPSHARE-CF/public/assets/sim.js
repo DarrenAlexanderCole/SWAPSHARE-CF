@@ -1,13 +1,21 @@
-/* SWAP Simulator — animated episode explainer + mock Offer/Bid round (D3 v7).
+/* SWAP Simulator — walkthrough infographics + mock Offer/Bid round (D3 v7).
    Sample cohort and bids are fictional. Award rules follow the SWAP Hub User Guide:
    higher bids are more likely to win, the winner pays its bid, and no one is awarded
    more than its credit balance plus credits it earns in the same episode. */
 (function () {
   "use strict";
+  /* infographics: play their light animation once they scroll into view */
+  var igs = document.querySelectorAll(".ig-sec");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("play"); io.unobserve(e.target); } });
+    }, { threshold: 0.25 });
+    igs.forEach(function (el) { io.observe(el); });
+  } else igs.forEach(function (el) { el.classList.add("play"); });
+
   if (!window.d3) return;
   var d3 = window.d3;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var GREEN = "#8dc24b";
 
   /* ------------------------------------------------------------ sample data */
   var ORGS = [
@@ -45,98 +53,6 @@
     tables: { northside: 16, riverbend: 14, westgate: 13, elm: 12 }
   };
   var org = {}; ORGS.forEach(function (o) { org[o.id] = o; });
-
-  /* ------------------------------------------------------------ 1. explainer */
-  (function explainer() {
-    var svg = d3.select(".ex-svg"); if (svg.empty()) return;
-    var steps = d3.selectAll(".ex-steps li"), fill = d3.select(".ex-track i"), cap = d3.select(".ex-cap");
-    var CAPS = [
-      "Nonprofits confirm they’re taking part in this cycle.",
-      "Offer round: each posts what it has — staff time, space, equipment — with an ask value.",
-      "Bid round: each bids credits on what it needs. Bids are sealed.",
-      "Exchange results: resources go one way, credits the other, so the whole network gains."
-    ];
-    var cx = 450, cy = 192, R = 140, N = 6, STEP = 3800;
-    var nodes = d3.range(N).map(function (i) {
-      var a = -Math.PI / 2 + i * 2 * Math.PI / N;
-      return { i: i, x: cx + Math.cos(a) * R * 2.15, y: cy + Math.sin(a) * R };
-    });
-    var label = ["Harbor", "Northside", "Riverbend", "Elm St", "Tool Library", "Westgate"];
-    // chip i is offered by node i and won by node win[i]
-    var win = [3, 4, 0, 5, 1, 2];
-    var chips = nodes.map(function (n, i) {
-      var a = -Math.PI / 2 + i * 2 * Math.PI / N + 0.4;
-      return { from: i, to: win[i], mx: cx + Math.cos(a) * 58, my: cy + Math.sin(a) * 30 };
-    });
-    // on narrow screens, crop the empty sides so labels stay readable
-    function fitEx() { svg.attr("viewBox", svg.node().getBoundingClientRect().width < 640 ? "120 20 660 360" : "0 0 900 390"); }
-    fitEx(); window.addEventListener("resize", fitEx);
-    var g = svg.append("g");
-    g.append("ellipse").attr("cx", cx).attr("cy", cy).attr("rx", 105).attr("ry", 58).attr("class", "ex-market");
-    g.append("text").attr("x", cx).attr("y", cy + 5).attr("class", "ex-mlabel").text("SWAP market");
-    var lines = g.append("g"), dots = g.append("g"), chipG = g.append("g");
-    var nodeG = g.append("g").selectAll("g").data(nodes).join("g").attr("transform", function (d) { return "translate(" + d.x + "," + d.y + ")"; });
-    nodeG.append("circle").attr("class", "ex-halo").attr("r", 30);
-    nodeG.append("circle").attr("class", "ex-node").attr("r", 22);
-    nodeG.append("text").attr("class", "ex-nlabel").attr("y", 46).text(function (d) { return label[d.i]; });
-    var ease = d3.easeCubicInOut, lastStep = -1;
-
-    function frame(t) {
-      var k = (t % (STEP * 4)) / STEP, step = Math.floor(k), p = k - step;
-      if (step !== lastStep) {
-        steps.classed("on", function () { return +this.getAttribute("data-step") === step; });
-        cap.text(CAPS[step]); lastStep = step;
-      }
-      fill.style("width", (k / 4 * 100) + "%");
-      // node glow: participation confirms one by one
-      nodeG.select(".ex-halo").attr("opacity", function (d) {
-        if (step === 0) return Math.max(0, Math.min(1, p * 1.6 - d.i * 0.14)) * 0.9;
-        return 0.35;
-      });
-      nodeG.select(".ex-node").classed("got", function (d) { return step === 3 && p > 0.62 && p < 0.96; });
-      // offer chips
-      var chipPos = chips.map(function (c) {
-        var a = nodes[c.from], b = nodes[c.to], x, y, o = 1, col = GREEN;
-        if (step === 0) { x = a.x; y = a.y; o = 0; }
-        else if (step === 1) { var q = ease(Math.max(0, Math.min(1, p * 1.5 - c.from * 0.08))); x = a.x + (c.mx - a.x) * q; y = a.y + (c.my - a.y) * q; o = q > 0 ? 1 : 0; }
-        else if (step === 2) { x = c.mx; y = c.my; }
-        else { var r = ease(Math.min(1, p * 1.6)), tx = b.x + 20, ty = b.y - 20; x = c.mx + (tx - c.mx) * r; y = c.my + (ty - c.my) * r; o = 1 - Math.max(0, p - 0.93) * 14; }
-        return { x: x, y: y, o: o, c: c, col: col };
-      });
-      chipG.selectAll("rect").data(chipPos).join("rect").attr("class", "ex-chip")
-        .attr("width", 16).attr("height", 16).attr("rx", 4)
-        .attr("x", function (d) { return d.x - 8; }).attr("y", function (d) { return d.y - 8; })
-        .attr("opacity", function (d) { return d.o; });
-      // bids: dashed lines from bidders to chips, gently flickering
-      var bidLines = [];
-      if (step === 2) chips.forEach(function (c, i) {
-        [c.to, (c.to + 2) % N].forEach(function (b, j) {
-          if (b === c.from) return;
-          bidLines.push({ a: nodes[b], c: c, o: Math.max(0, Math.min(1, p * 2 - j * 0.3 - i * 0.05)) * (0.55 + 0.25 * Math.sin(t / 300 + i)), win: j === 0 });
-        });
-      });
-      lines.selectAll("line").data(bidLines).join("line").attr("class", function (d) { return "ex-bid" + (d.win ? " win" : ""); })
-        .attr("x1", function (d) { return d.a.x; }).attr("y1", function (d) { return d.a.y; })
-        .attr("x2", function (d) { return d.c.mx; }).attr("y2", function (d) { return d.c.my; })
-        .attr("opacity", function (d) { return d.o; });
-      // credits travel back from winner to offerer
-      var credits = [];
-      if (step === 3) chips.forEach(function (c) {
-        var r = ease(Math.max(0, Math.min(1, (p - 0.15) * 1.4))), a = nodes[c.to], b = nodes[c.from];
-        credits.push({ x: a.x + (b.x - a.x) * r, y: a.y + (b.y - a.y) * r, o: r > 0 && r < 1 ? 1 : 0 });
-      });
-      dots.selectAll("circle").data(credits).join("circle").attr("class", "ex-credit").attr("r", 6)
-        .attr("cx", function (d) { return d.x; }).attr("cy", function (d) { return d.y; }).attr("opacity", function (d) { return d.o; });
-    }
-    if (reduce) { frame(STEP * 3 + STEP * 0.6); return; }
-    var timer = null;
-    new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting && !timer) timer = d3.timer(frame);
-        else if (!e.isIntersecting && timer) { timer.stop(); timer = null; }
-      });
-    }).observe(svg.node());
-  })();
 
   /* ------------------------------------------------------------ 2. offer + bid round */
   var rowsEl = document.getElementById("sim-rows"); if (!rowsEl) return;
